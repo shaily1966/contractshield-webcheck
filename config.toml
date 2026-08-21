@@ -1,0 +1,27 @@
+# ══════════════════════════════════════════════════════════════
+# Two things Streamlit decides for us unless told otherwise, and
+# both were wrong.
+#
+# maxUploadSize: the widget prints Streamlit's server limit, not
+# the app's. It said 200MB while the app refuses anything over 8,
+# so a visitor could wait through a large upload only to be told
+# no. Setting the server limit makes the printed label true.
+#
+# theme: the app rendered dark because that is the visitor's
+# browser preference. The palette is a bound statute volume —
+# paper, statute green, gilt — and none of it means what it should
+# on black. Pinned to light.
+# ══════════════════════════════════════════════════════════════
+[server]
+maxUploadSize = 8
+enableXsrfProtection = true
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#0f5132"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#fafafa"
+textColor = "#0e1216"

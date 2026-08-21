@@ -105,8 +105,12 @@ h1{font-size:44px;line-height:1.08;margin-bottom:.4rem}
 .cs-t-high{color:#8f2b2b;border-color:#e3c4c4;background:#fbf2f2}
 .cs-t-mod{color:#7d5c1f;border-color:#e0d3b8;background:#faf6ee}
 .cs-t-stat{color:#0f5132;border-color:#bcd5c8;background:#e9f1ed}
+.cs-quote{border-left:2px solid #e6e8e8;padding:7px 0 7px 13px;margin-top:11px;
+  font-size:13.5px;line-height:1.5;color:#5b6270;font-style:italic}
 .cs-prov{font-family:"IBM Plex Mono",monospace;font-size:11px;color:#0f5132;
-  margin-top:9px;display:block}
+  margin-top:10px;display:inline-block;text-decoration:none;
+  border-bottom:1px solid #bcd5c8}
+a.cs-prov:hover{border-bottom-color:#0f5132}
 .cs-cov{border-left:3px solid #a67c2e;padding:15px 18px;background:#fafafa;
   font-size:14.5px;line-height:1.62;color:#3a424b;margin-top:1rem}
 .cs-cov strong{color:#0e1216}
@@ -200,8 +204,8 @@ upload = st.file_uploader(
     "Upload a contract",
     type=["pdf", "docx", "txt", "md", "rtf"],
     label_visibility="collapsed",
-    help=f"PDF, Word or text. Up to {MAX_MB} MB. Text-layer PDFs only — a "
-         f"scan needs the desktop application.",
+    help="PDF, Word or text. Text-layer PDFs only — a scan needs the "
+         "desktop application, which reads it on your own machine.",
 )
 
 pasted = ""
@@ -240,11 +244,17 @@ def esc(text: str) -> str:
 
 
 def render_finding(f):
+    """One finding.
+
+    The citation line previously printed `authority`, which for most
+    rules is the same string as the title — so every finding said
+    its own name twice and told the reader nothing. What a reader
+    actually needs there is the evidence from their document and a
+    way to read the provision.
+    """
     cls, label = RISK_TAG.get(f.risk, ("cs-t-mod", f.risk.title()))
     provenance = ('<span class="cs-tag cs-t-stat">Verified against statute</span>'
                   if f.provenance == cs.PROV_DETERMINISTIC else "")
-    citation = f.authority or ""
-    quote = f.primary_quote or ""
 
     body = [
         '<div class="cs-f">',
@@ -255,10 +265,25 @@ def render_finding(f):
     if f.recommended_position:
         body.append(f'<p style="margin-top:8px"><em>Ask:</em> '
                     f'{esc(f.recommended_position)}</p>')
-    if citation:
-        body.append(f'<span class="cs-prov">{esc(citation)}</span>')
-    elif quote:
-        body.append('<span class="cs-prov">In the document</span>')
+
+    # The words from their own document, where the rule found them.
+    # A finding a reader cannot locate is a finding they cannot act
+    # on.
+    quote = (f.primary_quote or "").strip()
+    if quote:
+        shown = quote if len(quote) <= 180 else quote[:177].rstrip() + "…"
+        body.append(f'<div class="cs-quote">{esc(shown)}</div>')
+
+    # And the provision itself, linked. Only named when the
+    # authority says something the title did not.
+    if f.authority_url:
+        caption = (f.authority if f.authority and f.authority != f.clause_label
+                   else "Read the provision")
+        body.append(f'<a class="cs-prov" href="{esc(f.authority_url)}" '
+                    f'target="_blank" rel="noopener">{esc(caption)} &rarr;</a>')
+    elif f.authority and f.authority != f.clause_label:
+        body.append(f'<span class="cs-prov">{esc(f.authority)}</span>')
+
     body.append("</div>")
     st.markdown("".join(body), unsafe_allow_html=True)
 
