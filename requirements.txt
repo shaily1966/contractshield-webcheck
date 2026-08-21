@@ -1,0 +1,8 @@
+# The free web check runs the statutory engine only. No model
+# client, no AWS, no OCR — a scanned PDF is refused with an
+# explanation rather than silently returning nothing, and the
+# desktop application is where scans belong.
+streamlit>=1.42
+pdfplumber>=0.11
+python-docx>=1.1
+cryptography>=42.0
